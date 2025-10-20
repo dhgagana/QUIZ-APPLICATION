@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programming Language Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            background: linear-gradient(to right, #2c3e50, #4ca1af);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .quiz-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .quiz-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .quiz-content {
+            padding: 30px;
+        }
+        
+        .welcome-screen, .question-container, .results-screen {
+            text-align: center;
+        }
+        
+        .welcome-screen h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .welcome-screen p {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-start {
+            font-size: 1.2rem;
+            padding: 16px 45px;
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .question-container {
+            display: none;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .question-number {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question-text {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            padding: 0 10px;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option.selected {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .option.correct {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            border-color: #2ecc71;
+        }
+        
+        .option.incorrect {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+            border-color: #e74c3c;
+        }
+        
+        .option-letter {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            background-color: #e9ecef;
+            border-radius: 50%;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .option.selected .option-letter {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .feedback {
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .feedback.correct {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+            border: 1px solid #2ecc71;
+        }
+        
+        .feedback.incorrect {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+            border: 1px solid #e74c3c;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .btn-next, .btn-restart {
+            display: none;
+        }
+        
+        .btn-restart {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .results-screen {
+            display: none;
+        }
+        
+        .results-screen h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        
+        .final-score {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #3498db;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .performance-message {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e9ecef;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 6px;
+        }
+        
+        .code-snippet {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            text-align: left;
+            overflow-x: auto;
+        }
+        
+        @media (max-width: 600px) {
+            .quiz-content {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                padding: 12px 24px;
+            }
+            
+            .btn-start {
+                padding: 14px 35px;
+            }
+            
+            .question-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>Programming Language Quiz</h1>
+            <p>Test your knowledge of programming concepts and languages</p>
+        </div>
+        
+        <div class="quiz-content">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <h2>Welcome to the Programming Quiz!</h2>
+                <p>This quiz contains 10 questions about programming languages and concepts. You'll receive instant feedback after each question and see your final score at the end. Good luck!</p>
+                <button class="btn btn-start" id="startBtn">Start Quiz</button>
+            </div>
+            
+            <!-- Question Container -->
+            <div class="question-container" id="questionContainer">
+                <div class="question-header">
+                    <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                    <div class="score" id="score">Score: 0</div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                
+                <div class="question-text" id="questionText"></div>
+                
+                <div class="options-container" id="optionsContainer">
+                    <!-- Options will be dynamically added here -->
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="navigation">
+                    <button class="btn btn-next" id="nextBtn">Next Question</button>
+                </div>
+            </div>
+            
+            <!-- Results Screen -->
+            <div class="results-screen" id="resultsScreen">
+                <h2>Quiz Completed!</h2>
+                <p>Your final score:</p>
+                <div class="final-score" id="finalScore">0/10</div>
+                <p class="performance-message" id="performanceMessage"></p>
+                <button class="btn btn-restart" id="restartBtn">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Programming language quiz questions
+        const quizQuestions = [
+            {
+                question: "Which programming language is known for its use in web development and can run on both client and server side?",
+                options: ["Python", "JavaScript", "C++", "Java"],
+                correctAnswer: 1,
+                explanation: "JavaScript is the correct answer because it's the primary language for web development, running in browsers (client-side) and on servers with Node.js (server-side)."
+            },
+            {
+                question: "What will be the output of the following code snippet?<div class='code-snippet'>console.log(2 + '2');</div>",
+                options: ["4", "22", "NaN", "Error"],
+                correctAnswer: 1,
+                explanation: "In JavaScript, when you add a number and a string, it performs string concatenation. So 2 + '2' becomes '22'."
+            },
+            {
+                question: "Which of these is NOT a programming paradigm?",
+                options: ["Object-Oriented Programming", "Functional Programming", "Procedural Programming", "Binary Programming"],
+                correctAnswer: 3,
+                explanation: "Binary Programming is not a recognized programming paradigm. The main paradigms are Object-Oriented, Functional, Procedural, and Logical Programming."
+            },
+            {
+                question: "In Python, which keyword is used to define a function?",
+                options: ["function", "def", "define", "func"],
+                correctAnswer: 1,
+                explanation: "In Python, the 'def' keyword is used to define a function. For example: def my_function():"
+            },
+            {
+                question: "What does CSS stand for in web development?",
+                options: ["Computer Style Sheets", "Creative Style System", "Cascading Style Sheets", "Colorful Style Sheets"],
+                correctAnswer: 2,
+                explanation: "CSS stands for Cascading Style Sheets, which is used to style and layout web pages."
+            },
+            {
+                question: "Which data structure uses LIFO (Last-In-First-Out) principle?",
+                options: ["Queue", "Stack", "Array", "Linked List"],
+                correctAnswer: 1,
+                explanation: "A Stack uses the LIFO principle where the last element added is the first one to be removed."
+            },
+            {
+                question: "What will this code output in Java?<div class='code-snippet'>System.out.println(10 + 20 + \"Hello\");</div>",
+                options: ["30Hello", "1020Hello", "Error", "10+20Hello"],
+                correctAnswer: 0,
+                explanation: "In Java, the expression is evaluated from left to right. First, 10 + 20 is calculated to 30, then 30 is concatenated with 'Hello' to produce '30Hello'."
+            },
+            {
+                question: "Which language is primarily used for Android app development?",
+                options: ["Swift", "Kotlin", "C#", "Ruby"],
+                correctAnswer: 1,
+                explanation: "Kotlin is now the preferred language for Android development, as officially supported by Google, though Java is still widely used."
+            },
+            {
+                question: "What is the time complexity of accessing an element in an array by index?",
+                options: ["O(1)", "O(n)", "O(log n)", "O(n²)"],
+                correctAnswer: 0,
+                explanation: "Accessing an element in an array by index has a constant time complexity O(1) because it uses direct memory addressing."
+            },
+            {
+                question: "Which symbol is used for single-line comments in JavaScript?",
+                options: ["//", "/*", "#", "--"],
+                correctAnswer: 0,
+                explanation: "In JavaScript, single-line comments start with //, while multi-line comments are enclosed between /* and */."
+            }
+        ];
+
+        // DOM Elements
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const questionContainer = document.getElementById('questionContainer');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const questionNumber = document.getElementById('questionNumber');
+        const scoreElement = document.getElementById('score');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedback = document.getElementById('feedback');
+        const progressBar = document.getElementById('progressBar');
+        const finalScore = document.getElementById('finalScore');
+        const performanceMessage = document.getElementById('performanceMessage');
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let quizCompleted = false;
+
+        // Initialize the quiz
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            quizCompleted = false;
+            
+            // Reset UI
+            scoreElement.textContent = `Score: ${score}`;
+            progressBar.style.width = '0%';
+            
+            // Show welcome screen
+            welcomeScreen.style.display = 'block';
+            questionContainer.style.display = 'none';
+            resultsScreen.style.display = 'none';
+        }
+
+        // Start the quiz
+        function startQuiz() {
+            welcomeScreen.style.display = 'none';
+            questionContainer.style.display = 'block';
+            resultsScreen.style.display = 'none';
+            
+            loadQuestion();
+        }
+
+        // Load a question
+        function loadQuestion() {
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            
+            // Update question number and progress
+            questionNumber.textContent = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+            progressBar.style.width = `${((currentQuestionIndex) / quizQuestions.length) * 100}%`;
+            
+            // Set question text
+            questionText.innerHTML = currentQuestion.question;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create option elements
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.innerHTML = `
+                    <span class="option-letter">${optionLetters[index]}</span>
+                    <span class="option-text">${option}</span>
+                `;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => selectOption(optionElement));
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Reset feedback and next button
+            feedback.style.display = 'none';
+            feedback.className = 'feedback';
+            nextBtn.style.display = 'none';
+        }
+
+        // Handle option selection
+        function selectOption(selectedOption) {
+            // If quiz is completed, don't allow selection
+            if (quizCompleted) return;
+            
+            // Get all options
+            const options = document.querySelectorAll('.option');
+            
+            // Remove selected class from all options
+            options.forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked option
+            selectedOption.classList.add('selected');
+            
+            // Get the selected answer index
+            const selectedAnswerIndex = parseInt(selectedOption.dataset.index);
+            userAnswers[currentQuestionIndex] = selectedAnswerIndex;
+            
+            // Check if answer is correct
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedAnswerIndex === currentQuestion.correctAnswer;
+            
+            // Show feedback with explanation
+            feedback.innerHTML = isCorrect 
+                ? `<strong>Correct!</strong> ${currentQuestion.explanation}` 
+                : `<strong>Incorrect.</strong> ${currentQuestion.explanation}`;
+            feedback.className = isCorrect ? 'feedback correct' : 'feedback incorrect';
+            feedback.style.display = 'block';
+            
+            // Update score if correct
+            if (isCorrect) {
+                score++;
+                scoreElement.textContent = `Score: ${score}`;
+            }
+            
+            // Highlight correct and incorrect answers
+            options.forEach(option => {
+                const optionIndex = parseInt(option.dataset.index);
+                if (optionIndex === currentQuestion.correctAnswer) {
+                    option.classList.add('correct');
+                } else if (optionIndex === selectedAnswerIndex && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+                
+                // Disable further selections
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Show next button
+            nextBtn.style.display = 'block';
+        }
+
+        // Move to next question or show results
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Show quiz results
+        function showResults() {
+            quizCompleted = true;
+            
+            // Update progress bar to 100%
+            progressBar.style.width = '100%';
+            
+            // Hide question container and show results
+            questionContainer.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            
+            // Set final score
+            finalScore.textContent = `${score}/${quizQuestions.length}`;
+            
+            // Set performance message
+            const percentage = (score / quizQuestions.length) * 100;
+            if (percentage >= 90) {
+                performanceMessage.textContent = "Outstanding! You're a programming wizard!";
+            } else if (percentage >= 70) {
+                performanceMessage.textContent = "Great job! You have solid programming knowledge!";
+            } else if (percentage >= 50) {
+                performanceMessage.textContent = "Good effort! Keep learning and practicing!";
+            } else {
+                performanceMessage.textContent = "Don't worry, programming takes practice. Keep at it!";
+            }
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', initQuiz);
+
+        // Initialize the quiz when page loads
+        window.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
